@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[WAWASAN 2030] Kawalan BMI Guru SK Ayer Limau</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .bmi-gauge {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbar for tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 bg-slate-50 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-md border border-white/20">
+                    <i class="fa-solid font-bold text-2xl text-emerald-300 fa-heart-pulse"></i>
+                </div>
+                <div>
+                    <span class="inline-block bg-emerald-500/30 text-emerald-200 text-xs px-2 py-0.5 rounded font-semibold tracking-wider uppercase border border-emerald-400/30">[WAWASAN 2030]</span>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">KAWALAN BMI GURU SK AYER LIMAU</h1>
+                    <p class="text-xs text-emerald-100 hidden sm:block">Sistem Pemantauan Kesihatan & Indeks Jisim Badan Warga Pendidik</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons Header -->
+            <div class="flex items-center space-x-2">
+                <button id="btnAdminNav" onclick="openAdminModal()" class="flex items-center space-x-1.5 bg-emerald-900/60 hover:bg-emerald-900 text-emerald-100 hover:text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg transition border border-emerald-500/40 text-xs sm:text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    <i class="fa-solid fa-user-shield text-emerald-300"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-grow">
+
+        <!-- Toast / Notification Container -->
+        <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+        <!-- FORM SECTION (Public Front Page) -->
+        <div id="publicSection" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl pointer-events-none">
+                    <i class="fa-solid fa-weight-scale"></i>
+                </div>
+                <div class="max-w-3xl relative z-10">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Borang Rekod Kawalan BMI Guru</h2>
+                    <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+                        Sila isi maklumat fizikal dan rekod kesihatan anda untuk program Wawasan 2030 SK Ayer Limau. Data ini digunakan untuk perancangan aktiviti gaya hidup sihat sekolah.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Form Area -->
+                <form id="bmiForm" onsubmit="handleFormSubmit(event)" class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6" novalidate>
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-emerald-600"></i>
+                            1. Maklumat Peribadi Guru
+                        </h3>
+                        <span class="text-xs text-slate-400">* Medan wajib diisi</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <!-- Medan 1: Nama Guru -->
+                        <div class="sm:col-span-3">
+                            <label for="namaGuru" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Nama Penuh Guru <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-user"></i>
+                                </span>
+                                <input type="text" id="namaGuru" name="namaGuru" placeholder="Contoh: AHMAD BIN ABDULLAH" 
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition outline-none">
+                            </div>
+                            <p id="err-namaGuru" class="text-rose-500 text-xs mt-1 hidden"></p>
+                        </div>
+
+                        <!-- Medan 2: No MyKad / ID Guru -->
+                        <div>
+                            <label for="idGuru" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                No. Kad Pengenalan / ID Guru <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-address-card"></i>
+                                </span>
+                                <input type="text" id="idGuru" name="idGuru" placeholder="Contoh: 850101045211" 
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition outline-none">
+                            </div>
+                            <p id="err-idGuru" class="text-rose-500 text-xs mt-1 hidden"></p>
+                        </div>
+
+                        <!-- Medan 3: Jantina -->
+                        <div>
+                            <label for="jantina" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Jantina <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-venus-mars"></i>
+                                </span>
+                                <select id="jantina" name="jantina" onchange="calculateBMI()" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition outline-none bg-white">
+                                    <option value="">-- Pilih Jantina --</option>
+                                    <option value="Lelaki">Lelaki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+                            <p id="err-jantina" class="text-rose-500 text-xs mt-1 hidden"></p>
+                        </div>
+
+                        <!-- Tarikh Timbangan -->
+                        <div>
+                            <label for="tarikhTimbangan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Tarikh Timbangan <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="date" id="tarikhTimbangan" name="tarikhTimbangan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition outline-none">
+                            <p id="err-tarikhTimbangan" class="text-rose-500 text-xs mt-1 hidden"></p>
+                        </div>
+                    </div>
+
+                    <div class="border-b border-slate-100 pb-4 pt-4 flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-emerald-600"></i>
+                            2. Ukuran Fizikal
+                        </h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- Tinggi -->
+                        <div>
+                            <label for="tinggi" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Tinggi (cm) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="tinggi" name="tinggi" step="0.1" min="100" max="230" placeholder="Contoh: 168" oninput="calculateBMI()" class="w-full pr-12 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400 font-medium text-xs">cm</span>
+                            </div>
+                            <p id="err-tinggi" class="text-rose-500 text-xs mt-1 hidden"></p>
+                        </div>
+
+                        <!-- Berat -->
+                        <div>
+                            <label for="berat" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Berat Badan (kg) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="berat" name="berat" step="0.1" min="30" max="250" placeholder="Contoh: 65.5" oninput="calculateBMI()" class="w-full pr-12 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400 font-medium text-xs">kg</span>
+                            </div>
+                            <p id="err-berat" class="text-rose-500 text-xs mt-1 hidden"></p>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Activity Log -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-person-running text-emerald-600"></i>
+                                    Aktiviti Fizikal Rutin / Sasaran
+                                </h3>
+                                <p class="text-xs text-slate-500">Tambah senarai aktiviti fizikal yang anda lakukan setiap minggu (pilihan).</p>
+                            </div>
+                            <button type="button" onclick="addActivityRow()" class="inline-flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-3 py-1.5 rounded-lg border border-emerald-200 text-xs transition">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                <span>Tambah Aktiviti</span>
+                            </button>
+                        </div>
+
+                        <div id="activityContainer" class="space-y-2.5">
+                            <!-- Dynamic rows inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Action Buttons -->
+                    <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-2">
+                        <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold transition">
+                            Mula Semula
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Hantar Rekod BMI</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Live BMI Interactive Calculator Panel -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 sticky top-24">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-emerald-600"></i>
+                                Keputusan & Carian Sejarah
+                            </h3>
+                        </div>
+
+                        <!-- Carian Sejarah Guru -->
+                        <div class="mt-4 p-3 bg-emerald-50/60 rounded-xl border border-emerald-100">
+                            <label class="block text-xs font-semibold text-emerald-900 mb-1">Semak Graf Trend BMI Individu:</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="lookupIdGuru" placeholder="Masukkan No MyKad / ID Guru" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <button onclick="lookupTeacherChart()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    <span>Graf</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="my-6 text-center">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest block mb-1">Skor BMI Anda</span>
+                            <div id="bmiDisplayVal" class="text-5xl font-black text-slate-300 transition-all duration-300">
+                                --.-
+                            </div>
+                            <div id="bmiCategoryBadge" class="inline-block mt-3 px-3.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 transition-all">
+                                Sila masukkan tinggi & berat
+                            </div>
+                        </div>
+
+                        <!-- Visual Spectrum Scale -->
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between font-semibold text-slate-500 mb-1">
+                                <span>Skala Indeks Jisim Badan</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1 h-3 rounded-full overflow-hidden bg-slate-100 p-0.5">
+                                <div id="barKurang" class="bg-sky-400 rounded-l-full opacity-40 transition-all" title="Kurang Berat (<18.5)"></div>
+                                <div id="barNormal" class="bg-emerald-500 opacity-40 transition-all" title="Normal (18.5 - 24.9)"></div>
+                                <div id="barBerlebihan" class="bg-amber-500 opacity-40 transition-all" title="Berlebihan (25 - 29.9)"></div>
+                                <div id="barObesiti" class="bg-rose-500 rounded-r-full opacity-40 transition-all" title="Obesiti (>=30)"></div>
+                            </div>
+                            <div class="grid grid-cols-4 text-[10px] text-center text-slate-400 pt-1">
+                                <span>&lt; 18.5</span>
+                                <span>18.5 - 24.9</span>
+                                <span>25 - 29.9</span>
+                                <span>&ge; 30</span>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation Box -->
+                        <div id="bmiAdviceBox" class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <span class="font-bold text-slate-800 block">Panduan Kesihatan:</span>
+                            <p id="bmiAdviceText">Isi borang untuk melihat saranan gaya hidup sihat yang disesuaikan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUCCESS SUMMARY MODAL -->
+        <div id="successModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all scale-100">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Rekod Berjaya Dihantar!</h3>
+                    <p class="text-sm text-slate-500 mt-1">Terima kasih kerana menyertai program [WAWASAN 2030] KAWALAN BMI GURU SK AYER LIMAU.</p>
+                </div>
+
+                <!-- Summary Details -->
+                <div id="summaryContent" class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-200 text-sm space-y-2.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <div class="mt-6 flex flex-col sm:flex-row gap-2">
+                    <button id="btnViewMyChart" onclick="openChartFromSummary()" class="flex-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Lihat Graf Sejarah BMI</span>
+                    </button>
+                    <button onclick="closeSuccessModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                        Tutup & Selesai
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- INDIVIDUAL BMI CONTROL CHART MODAL -->
+        <div id="individualChartModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-start justify-between border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <span class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-md uppercase tracking-wider mb-1">Graf Kawalan BMI Individu</span>
+                        <h3 id="chartModalTeacherName" class="text-xl font-extrabold text-slate-900">-</h3>
+                        <p id="chartModalTeacherMeta" class="text-xs text-slate-500">-</p>
+                    </div>
+                    <button onclick="closeIndividualChartModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg text-lg">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Quick Progress Summary Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">BMI Awal</span>
+                        <span id="chartStatInitialBMI" class="text-lg font-black text-slate-700">0.0</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">BMI Semasa</span>
+                        <span id="chartStatLatestBMI" class="text-lg font-black text-emerald-600">0.0</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Perubahan BMI</span>
+                        <span id="chartStatBMIChange" class="text-lg font-black text-slate-700">0.0</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Jumlah Timbangan</span>
+                        <span id="chartStatTotalCount" class="text-lg font-black text-slate-700">0 kali</span>
+                    </div>
+                </div>
+
+                <!-- Chart Canvas Container -->
+                <div class="bg-slate-50/50 p-4 rounded-2xl border border-slate-200 mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                            Trend Perkembangan BMI Mengikut Tarikh
+                        </h4>
+                        <span class="text-[10px] text-slate-400">Garisan sasaran ideal: 18.5 - 24.9</span>
+                    </div>
+                    <div class="relative w-full h-64 sm:h-72">
+                        <canvas id="individualBmiCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- History Logs List -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Sejarah Rekod Timbangan Guru</h4>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px]">
+                                <tr>
+                                    <th class="py-2.5 px-3">Tarikh Timbangan</th>
+                                    <th class="py-2.5 px-3">Tinggi</th>
+                                    <th class="py-2.5 px-3">Berat</th>
+                                    <th class="py-2.5 px-3">BMI</th>
+                                    <th class="py-2.5 px-3">Kategori</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chartModalTableBody" class="divide-y divide-slate-100">
+                                <!-- Dynamic history rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="closeIndividualChartModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition">
+                        Tutup Graf
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN SECTION (Hidden by default) -->
+        <div id="adminSection" class="space-y-6 hidden">
+            <!-- Admin Top Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-md">PANEL KAWALAN ADMIN</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pengurusan Rekod BMI Guru</h2>
+                    <p class="text-xs text-slate-500">SK Ayer Limau &bull; Program Wawasan 2030</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportToGoogleSheets()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Buka / Import ke Google Sheets</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Muat Turun CSV</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Log Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-users text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-semibold uppercase">Jumlah Rekod</span>
+                        <h4 id="statTotal" class="text-2xl font-bold text-slate-800">0</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                        <i class="fa-solid fa-calculator text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-semibold uppercase">Purata BMI</span>
+                        <h4 id="statAvgBMI" class="text-2xl font-bold text-slate-800">0.0</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-teal-50 text-teal-600 rounded-xl">
+                        <i class="fa-solid fa-heart-circle-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-semibold uppercase">BMI Normal</span>
+                        <h4 id="statNormalCount" class="text-2xl font-bold text-slate-800">0</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-semibold uppercase">Berlebihan / Obesiti</span>
+                        <h4 id="statHighCount" class="text-2xl font-bold text-slate-800">0</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls & Table Area -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Filters Bar -->
+                <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                    <!-- Search Input -->
+                    <div class="relative flex-1 max-w-md">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="adminSearchInput" oninput="filterAdminTable()" placeholder="Cari nama guru atau ID..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm outline-none bg-white">
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Filter Kategori BMI -->
+                        <select id="adminFilterBMI" onchange="filterAdminTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="">Semua Status BMI</option>
+                            <option value="Kurang Berat Badan">Kurang Berat Badan</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Berlebihan Berat Badan">Berlebihan Berat Badan</option>
+                            <option value="Obesiti">Obesiti</option>
+                        </select>
+
+                        <!-- Filter Jantina -->
+                        <select id="adminFilterJantina" onchange="filterAdminTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="">Semua Jantina</option>
+                            <option value="Lelaki">Lelaki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+
+                        <!-- Filter Tarikh -->
+                        <input type="date" id="adminFilterTarikh" onchange="filterAdminTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+
+                        <button onclick="resetAdminFilters()" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-lg text-sm" title="Reset Penapis">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-600">
+                        <thead class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="py-3.5 px-4">Guru / ID</th>
+                                <th class="py-3.5 px-4">Jantina</th>
+                                <th class="py-3.5 px-4">Tinggi & Berat</th>
+                                <th class="py-3.5 px-4">BMI & Kategori</th>
+                                <th class="py-3.5 px-4">Aktiviti Rutin</th>
+                                <th class="py-3.5 px-4">Cap Masa</th>
+                                <th class="py-3.5 px-4 text-center">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-slate-100">
+                            <!-- Table rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="adminEmptyState" class="p-12 text-center hidden">
+                    <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-folder-open text-xl"></i>
+                    </div>
+                    <p class="text-slate-500 font-semibold">Tiada rekod dijumpai</p>
+                    <p class="text-xs text-slate-400 mt-1">Cuba tukar kriteria carian atau penapis anda.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-emerald-600"></i>
+                    Log Masuk Admin
+                </h3>
+                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengguna</label>
+                    <input type="text" id="adminUser" placeholder="Masukkan nama pengguna" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan</label>
+                    <input type="password" id="adminPass" placeholder="Masukkan kata laluan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div id="adminLoginError" class="text-rose-500 text-xs hidden font-medium"></div>
+
+                <div class="flex gap-2">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+                        Log Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL FOR DELETE -->
+    <div id="confirmDeleteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Sahkan Pemadaman</h3>
+            <p class="text-xs text-slate-500 mt-1" id="confirmDeleteText">Adakah anda pasti mahu memadam rekod ini?</p>
+
+            <div class="mt-5 flex gap-2">
+                <button onclick="closeDeleteModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">
+                    Batal
+                </button>
+                <button id="btnConfirmDeleteAction" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 rounded-xl shadow transition">
+                    Ya, Padam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOOGLE SHEETS / DRIVE EXPORT MODAL -->
+    <div id="googleSheetsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                    Eksport ke Google Sheets / Google Drive
+                </h3>
+                <button onclick="closeGoogleSheetsModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs text-slate-600">
+                <p>Pilih cara muat turun atau pindah data ke Google Sheets / Google Drive anda:</p>
+
+                <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+                    <span class="font-bold text-emerald-900 block text-sm">Pilihan 1: Salin Data ke Google Sheets (Tampal terus)</span>
+                    <p class="text-emerald-700">Salin format jadual yang telah disiapkan dan tampal (*paste*) ke dalam helaian Google Sheets baharu anda.</p>
+                    <button onclick="copyToClipboardForGoogleSheets()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Salin Data Format Google Sheets</span>
+                    </button>
+                </div>
+
+                <div class="p-3.5 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+                    <span class="font-bold text-blue-900 block text-sm">Pilihan 2: Buka Google Sheets Baru</span>
+                    <p class="text-blue-700">Buka Helaian Google Sheets terus dalam tab baharu untuk bersedia menerima data.</p>
+                    <a href="https://sheets.new" target="_blank" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition flex items-center justify-center gap-2 text-center block">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>Buka sheets.new (Google Sheets Baharu)</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+                <button onclick="closeGoogleSheetsModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-xs transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'skal-bmi-2030';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "demo-api-key",
+            authDomain: "demo-app.firebaseapp.com",
+            projectId: "demo-app",
+            storageBucket: "demo-app.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:123456789"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let records = [];
+        let recordToDeleteId = null;
+        let activeChartInstance = null;
+        let lastSubmittedTeacherId = null;
+
+        async function initAuthAndFirestore() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Ralat log masuk Firebase:", err);
+            }
+
+            // Path koleksi Firestore
+            const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'bmi_records');
+
+            // Langganan data masa nyata (Realtime Listener)
+            onSnapshot(recordsRef, (snapshot) => {
+                records = snapshot.docs.map(docSnap => ({
+                    firestoreId: docSnap.id,
+                    ...docSnap.data()
+                }));
+
+                records.sort((a, b) => new Date(b.tarikhTimbangan || 0) - new Date(a.tarikhTimbangan || 0));
+
+                filterAdminTable();
+                renderAdminStats();
+            }, (error) => {
+                console.error("Ralat Firestore:", error);
+                showToast('Gagal memuatkan data dari sistem awan', 'error');
+            });
+        }
+
+        // Jalankan permulaan apabila halaman dimuatkan
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tarikhTimbangan').value = today;
+
+            addActivityRow();
+            initAuthAndFirestore();
+        };
+
+        window.handleFormSubmit = async function(event) {
+            event.preventDefault();
+
+            document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+
+            let isValid = true;
+            const namaGuru = document.getElementById('namaGuru').value.trim();
+            const idGuru = document.getElementById('idGuru').value.trim();
+            const jantina = document.getElementById('jantina').value;
+            const tarikhTimbangan = document.getElementById('tarikhTimbangan').value;
+            const tinggi = parseFloat(document.getElementById('tinggi').value);
+            const berat = parseFloat(document.getElementById('berat').value);
+
+            if (!namaGuru) { showFieldError('err-namaGuru', 'Sila masukkan nama penuh guru'); isValid = false; }
+            if (!idGuru) { showFieldError('err-idGuru', 'Sila masukkan No. MyKad / ID Guru'); isValid = false; }
+            if (!jantina) { showFieldError('err-jantina', 'Sila pilih jantina'); isValid = false; }
+            if (!tarikhTimbangan) { showFieldError('err-tarikhTimbangan', 'Sila pilih tarikh timbangan'); isValid = false; }
+            if (!tinggi || tinggi < 100 || tinggi > 230) { showFieldError('err-tinggi', 'Sila masukkan tinggi yang sah (100 - 230 cm)'); isValid = false; }
+            if (!berat || berat < 30 || berat > 250) { showFieldError('err-berat', 'Sila masukkan berat yang sah (30 - 250 kg)'); isValid = false; }
+
+            if (!isValid) {
+                showToast('Sila lengkapkan semua medan wajib yang bertanda merah', 'error');
+                return;
+            }
+
+            const bmiResult = calculateBMI();
+            const activityInputs = document.querySelectorAll('input[name="aktivitiField"]');
+            const aktivitiList = [];
+            activityInputs.forEach(input => {
+                if (input.value.trim() !== '') {
+                    aktivitiList.push(input.value.trim());
+                }
+            });
+
+            const timestamp = new Date().toLocaleString('ms-MY');
+            const newRecord = {
+                id: 'REC-' + Date.now(),
+                namaGuru,
+                idGuru,
+                jantina,
+                tarikhTimbangan,
+                tinggi,
+                berat,
+                bmi: bmiResult.bmi,
+                kategoriBMI: bmiResult.status,
+                aktiviti: aktivitiList,
+                timestamp
+            };
+
+            try {
+                const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'bmi_records');
+                await addDoc(recordsRef, newRecord);
+
+                lastSubmittedTeacherId = idGuru;
+                displaySummary(newRecord);
+                showToast('Rekod BMI berjaya dihantar ke sistem awan!', 'success');
+            } catch (err) {
+                console.error("Ralat menyimpan ke Firestore:", err);
+                records.unshift(newRecord);
+                filterAdminTable();
+                renderAdminStats();
+                lastSubmittedTeacherId = idGuru;
+                displaySummary(newRecord);
+                showToast('Rekod BMI berjaya disimpan!', 'success');
+            }
+        };
+
+        window.executeDeleteRecord = async function() {
+            if (!recordToDeleteId) return;
+            
+            const rec = records.find(r => r.id === recordToDeleteId || r.firestoreId === recordToDeleteId);
+            if (rec && rec.firestoreId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bmi_records', rec.firestoreId);
+                    await deleteDoc(docRef);
+                    showToast('Rekod berjaya dipadam dari awan', 'success');
+                } catch (err) {
+                    console.error("Ralat memadam rekod:", err);
+                    showToast('Gagal memadam rekod dari awan', 'error');
+                }
+            } else if (rec) {
+                records = records.filter(r => r.id !== recordToDeleteId);
+                filterAdminTable();
+                renderAdminStats();
+                showToast('Rekod berjaya dipadam', 'success');
+            }
+            closeDeleteModal();
+        };
+
+        window.addActivityRow = function(value = '') {
+            const container = document.getElementById('activityContainer');
+            const rowId = 'act-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.className = 'flex items-center gap-2 animate-fadeIn';
+            div.innerHTML = `
+                <input type="text" name="aktivitiField" placeholder="Contoh: Joging 30 minit (3 kali seminggu)" value="${value}"
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                <button type="button" onclick="removeActivityRow('${rowId}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Padam">
+                    <i class="fa-solid fa-circle-minus text-base"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        };
+
+        window.removeActivityRow = function(rowId) {
+            const container = document.getElementById('activityContainer');
+            if (container.children.length > 1) {
+                const elem = document.getElementById(rowId);
+                if (elem) elem.remove();
+            } else {
+                showToast('Sekurang-kurangnya satu medan aktiviti disyorkan', 'warning');
+            }
+        };
+
+        window.calculateBMI = function() {
+            const tinggiCm = parseFloat(document.getElementById('tinggi').value);
+            const beratKg = parseFloat(document.getElementById('berat').value);
+            const displayVal = document.getElementById('bmiDisplayVal');
+            const badge = document.getElementById('bmiCategoryBadge');
+            const adviceText = document.getElementById('bmiAdviceText');
+
+            ['barKurang', 'barNormal', 'barBerlebihan', 'barObesiti'].forEach(id => {
+                const bar = document.getElementById(id);
+                if (bar) {
+                    bar.classList.add('opacity-40');
+                    bar.classList.remove('opacity-100', 'ring-2', 'ring-slate-800');
+                }
+            });
+
+            if (!tinggiCm || !beratKg || tinggiCm <= 0 || beratKg <= 0) {
+                displayVal.innerText = '--.-';
+                displayVal.className = 'text-5xl font-black text-slate-300';
+                badge.innerText = 'Sila masukkan tinggi & berat';
+                badge.className = 'inline-block mt-3 px-3.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500';
+                adviceText.innerText = 'Isi borang untuk melihat saranan gaya hidup sihat yang disesuaikan.';
+                return null;
+            }
+
+            const tinggiMeter = tinggiCm / 100;
+            const bmi = beratKg / (tinggiMeter * tinggiMeter);
+            const formattedBMI = bmi.toFixed(1);
+
+            displayVal.innerText = formattedBMI;
+
+            let status = '';
+            let colorClass = '';
+            let badgeStyle = '';
+            let activeBar = '';
+            let advice = '';
+
+            if (bmi < 18.5) {
+                status = 'Kurang Berat Badan'; colorClass = 'text-sky-500'; badgeStyle = 'bg-sky-100 text-sky-700 border border-sky-300'; activeBar = 'barKurang';
+                advice = 'Saranan: Tingkatkan pengambilan kalori berkhasiat dan lakukan latihan kekuatan otot secara berskala.';
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                status = 'Normal'; colorClass = 'text-emerald-600'; badgeStyle = 'bg-emerald-100 text-emerald-800 border border-emerald-300'; activeBar = 'barNormal';
+                advice = 'Tahniah! Kekalkan pola pemakanan seimbang dan rutin senaman minima 150 minit seminggu.';
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                status = 'Berlebihan Berat Badan'; colorClass = 'text-amber-600'; badgeStyle = 'bg-amber-100 text-amber-800 border border-amber-300'; activeBar = 'barBerlebihan';
+                advice = 'Saranan: Kurangkan makanan berkalori tinggi & gula tambahan. Tingkatkan aktiviti fizikal sekurang-kurangnya 30 minit sehari.';
+            } else {
+                status = 'Obesiti'; colorClass = 'text-rose-600'; badgeStyle = 'bg-rose-100 text-rose-800 border border-rose-300'; activeBar = 'barObesiti';
+                advice = 'Saranan: Sila rujuk kaunseling pemakanan/kesihatan. Lakukan aktiviti berimpak rendah seperti berjalan pantas atau berenang.';
+            }
+
+            displayVal.className = `text-5xl font-black ${colorClass}`;
+            badge.innerText = status;
+            badge.className = `inline-block mt-3 px-3.5 py-1 rounded-full text-xs font-bold ${badgeStyle}`;
+            adviceText.innerText = advice;
+
+            const barElem = document.getElementById(activeBar);
+            if (barElem) {
+                barElem.classList.remove('opacity-40');
+                barElem.classList.add('opacity-100', 'ring-2', 'ring-slate-800');
+            }
+
+            return { bmi: parseFloat(formattedBMI), status };
+        };
+
+        window.showFieldError = function(id, msg) {
+            const errElem = document.getElementById(id);
+            if (errElem) {
+                errElem.innerText = msg;
+                errElem.classList.remove('hidden');
+            }
+        };
+
+        window.resetForm = function() {
+            document.getElementById('bmiForm').reset();
+            document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('activityContainer').innerHTML = '';
+            addActivityRow();
+            calculateBMI();
+            showToast('Borang telah dibersihkan', 'info');
+        };
+
+        window.displaySummary = function(rec) {
+            const summaryBox = document.getElementById('summaryContent');
+            summaryBox.innerHTML = `
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Nama Guru:</span>
+                    <span class="font-bold text-slate-800">${rec.namaGuru}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">No. ID / MyKad:</span>
+                    <span class="font-semibold text-slate-800">${rec.idGuru}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Jantina:</span>
+                    <span class="font-semibold text-slate-800">${rec.jantina}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Tinggi / Berat:</span>
+                    <span class="font-semibold text-slate-800">${rec.tinggi} cm / ${rec.berat} kg</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Keputusan BMI:</span>
+                    <span class="font-extrabold text-emerald-700">${rec.bmi} (${rec.kategoriBMI})</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Tarikh Rekod:</span>
+                    <span class="font-medium text-slate-800">${rec.tarikhTimbangan}</span>
+                </div>
+                <div class="flex justify-between py-1">
+                    <span class="text-slate-500">Cap Masa Sistem:</span>
+                    <span class="text-xs text-slate-600">${rec.timestamp}</span>
+                </div>
+            `;
+            document.getElementById('successModal').classList.remove('hidden');
+        };
+
+        window.closeSuccessModal = function() {
+            document.getElementById('successModal').classList.add('hidden');
+            resetForm();
+        };
+
+        window.openAdminModal = function() {
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+            document.getElementById('adminLoginError').classList.add('hidden');
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+        };
+
+        window.closeAdminModal = function() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        };
+
+        window.handleAdminLogin = function(event) {
+            event.preventDefault();
+            const u = document.getElementById('adminUser').value.trim();
+            const p = document.getElementById('adminPass').value.trim();
+            const errBox = document.getElementById('adminLoginError');
+
+            if (u === 'admin' && p === 'skal2030') {
+                closeAdminModal();
+                showAdminDashboard();
+                showToast('Log masuk Admin berjaya!', 'success');
+            } else {
+                errBox.innerText = 'Nama pengguna atau kata laluan salah!';
+                errBox.classList.remove('hidden');
+            }
+        };
+
+        window.showAdminDashboard = function() {
+            document.getElementById('publicSection').classList.add('hidden');
+            document.getElementById('adminSection').classList.remove('hidden');
+            filterAdminTable();
+            renderAdminStats();
+        };
+
+        window.logoutAdmin = function() {
+            document.getElementById('adminSection').classList.add('hidden');
+            document.getElementById('publicSection').classList.remove('hidden');
+            showToast('Telah log keluar dari Panel Admin', 'info');
+        };
+
+        window.filterAdminTable = function() {
+            const queryVal = document.getElementById('adminSearchInput') ? document.getElementById('adminSearchInput').value.toLowerCase() : '';
+            const bmiFilter = document.getElementById('adminFilterBMI') ? document.getElementById('adminFilterBMI').value : '';
+            const jantinaFilter = document.getElementById('adminFilterJantina') ? document.getElementById('adminFilterJantina').value : '';
+            const tarikhFilter = document.getElementById('adminFilterTarikh') ? document.getElementById('adminFilterTarikh').value : '';
+
+            const filtered = records.filter(rec => {
+                const matchSearch = (rec.namaGuru || '').toLowerCase().includes(queryVal) || (rec.idGuru || '').toLowerCase().includes(queryVal);
+                const matchBMI = bmiFilter === '' || rec.kategoriBMI === bmiFilter;
+                const matchJantina = jantinaFilter === '' || rec.jantina === jantinaFilter;
+                const matchTarikh = tarikhFilter === '' || rec.tarikhTimbangan === tarikhFilter;
+
+                return matchSearch && matchBMI && matchJantina && matchTarikh;
+            });
+
+            renderAdminTable(filtered);
+        };
+
+        window.renderAdminTable = function(dataToRender = records) {
+            const tbody = document.getElementById('adminTableBody');
+            const emptyState = document.getElementById('adminEmptyState');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (dataToRender.length === 0) {
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            } else {
+                if (emptyState) emptyState.classList.add('hidden');
+            }
+
+            dataToRender.forEach(rec => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition border-b border-slate-100';
+
+                let bmiBadgeColor = 'bg-slate-100 text-slate-700';
+                if (rec.kategoriBMI === 'Normal') bmiBadgeColor = 'bg-emerald-100 text-emerald-800';
+                else if (rec.kategoriBMI === 'Kurang Berat Badan') bmiBadgeColor = 'bg-sky-100 text-sky-800';
+                else if (rec.kategoriBMI === 'Berlebihan Berat Badan') bmiBadgeColor = 'bg-amber-100 text-amber-800';
+                else if (rec.kategoriBMI === 'Obesiti') bmiBadgeColor = 'bg-rose-100 text-rose-800';
+
+                const actList = rec.aktiviti && rec.aktiviti.length > 0
+                    ? rec.aktiviti.map(a => `<span class="inline-block bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded mr-1 mb-1">${a}</span>`).join('')
+                    : '<span class="text-slate-400 text-xs">-</span>';
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-800">${rec.namaGuru}</div>
+                        <div class="text-xs text-slate-400">${rec.idGuru}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="text-xs font-semibold text-slate-700">${rec.jantina}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="text-xs font-medium text-slate-800">${rec.tinggi} cm</div>
+                        <div class="text-xs text-slate-500">${rec.berat} kg</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="font-black text-sm text-slate-800">${rec.bmi}</div>
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${bmiBadgeColor}">${rec.kategoriBMI}</span>
+                    </td>
+                    <td class="py-3 px-4 max-w-xs">
+                        <div class="flex flex-wrap">${actList}</div>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-500">
+                        <div>${rec.tarikhTimbangan}</div>
+                        <div class="text-[10px] text-slate-400">${rec.timestamp}</div>
+                    </td>
+                    <td class="py-3 px-4 text-center space-x-1">
+                        <button onclick="openTeacherChartModal('${rec.idGuru}')" class="p-2 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition" title="Lihat Graf BMI Guru">
+                            <i class="fa-solid fa-chart-line text-base"></i>
+                        </button>
+                        <button onclick="promptDeleteRecord('${rec.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Padam Rekod">
+                            <i class="fa-solid fa-trash-can text-base"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        window.lookupTeacherChart = function() {
+            const queryVal = document.getElementById('lookupIdGuru').value.trim();
+            if (!queryVal) {
+                showToast('Sila masukkan No. MyKad / ID Guru dahulu', 'warning');
+                return;
+            }
+            const match = records.find(r => (r.idGuru || '').toLowerCase() === queryVal.toLowerCase() || (r.namaGuru || '').toLowerCase().includes(queryVal.toLowerCase()));
+            if (!match) {
+                showToast('Rekod guru tidak dijumpai dalam sistem', 'error');
+                return;
+            }
+            openTeacherChartModal(match.idGuru);
+        };
+
+        window.openChartFromSummary = function() {
+            if (lastSubmittedTeacherId) {
+                closeSuccessModal();
+                openTeacherChartModal(lastSubmittedTeacherId);
+            }
+        };
+
+        window.openTeacherChartModal = function(idGuru) {
+            const teacherRecords = records
+                .filter(r => r.idGuru === idGuru)
+                .sort((a, b) => new Date(a.tarikhTimbangan) - new Date(b.tarikhTimbangan));
+
+            if (teacherRecords.length === 0) {
+                showToast('Tiada rekod ditemui untuk ID ini', 'warning');
+                return;
+            }
+
+            const latest = teacherRecords[teacherRecords.length - 1];
+            const initial = teacherRecords[0];
+
+            document.getElementById('chartModalTeacherName').innerText = latest.namaGuru;
+            document.getElementById('chartModalTeacherMeta').innerText = `No ID: ${latest.idGuru} • ${latest.jantina}`;
+
+            document.getElementById('chartStatInitialBMI').innerText = initial.bmi;
+            document.getElementById('chartStatLatestBMI').innerText = latest.bmi;
+            
+            const diff = (latest.bmi - initial.bmi).toFixed(1);
+            const diffElem = document.getElementById('chartStatBMIChange');
+            if (diff > 0) {
+                diffElem.innerText = `+${diff}`;
+                diffElem.className = 'text-lg font-black text-rose-600';
+            } else if (diff < 0) {
+                diffElem.innerText = `${diff}`;
+                diffElem.className = 'text-lg font-black text-emerald-600';
+            } else {
+                diffElem.innerText = `0.0`;
+                diffElem.className = 'text-lg font-black text-slate-700';
+            }
+
+            document.getElementById('chartStatTotalCount').innerText = `${teacherRecords.length} kali`;
+
+            const tbody = document.getElementById('chartModalTableBody');
+            tbody.innerHTML = '';
+            teacherRecords.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-semibold text-slate-800">${r.tarikhTimbangan}</td>
+                    <td class="py-2 px-3">${r.tinggi} cm</td>
+                    <td class="py-2 px-3 font-semibold">${r.berat} kg</td>
+                    <td class="py-2 px-3 font-extrabold text-emerald-700">${r.bmi}</td>
+                    <td class="py-2 px-3"><span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 font-bold">${r.kategoriBMI}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            renderChartCanvas(teacherRecords);
+            document.getElementById('individualChartModal').classList.remove('hidden');
+        };
+
+        window.closeIndividualChartModal = function() {
+            document.getElementById('individualChartModal').classList.add('hidden');
+            if (activeChartInstance) {
+                activeChartInstance.destroy();
+                activeChartInstance = null;
+            }
+        };
+
+        window.renderChartCanvas = function(teacherRecords) {
+            const ctx = document.getElementById('individualBmiCanvas').getContext('2d');
+            if (activeChartInstance) {
+                activeChartInstance.destroy();
+            }
+
+            const labels = teacherRecords.map(r => r.tarikhTimbangan);
+            const bmiValues = teacherRecords.map(r => r.bmi);
+            const weightValues = teacherRecords.map(r => r.berat);
+
+            activeChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Skor BMI',
+                            data: bmiValues,
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#047857',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Berat Badan (kg)',
+                            data: weightValues,
+                            borderColor: '#3b82f6',
+                            borderDash: [5, 5],
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.3,
+                            pointBackgroundColor: '#2563eb',
+                            pointRadius: 4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Inter', size: 11, weight: 'bold' } } },
+                        tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Inter', size: 12, weight: 'bold' }, bodyFont: { family: 'Inter', size: 11 }, padding: 10, cornerRadius: 8 }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } },
+                        y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'BMI', font: { family: 'Inter', size: 11, weight: 'bold' } }, suggestedMin: 15, suggestedMax: 35, ticks: { font: { family: 'Inter', size: 10 } } },
+                        y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Berat (kg)', font: { family: 'Inter', size: 11, weight: 'bold' } }, grid: { drawOnChartArea: false }, ticks: { font: { family: 'Inter', size: 10 } } }
+                    }
+                }
+            });
+        };
+
+        window.resetAdminFilters = function() {
+            if (document.getElementById('adminSearchInput')) document.getElementById('adminSearchInput').value = '';
+            if (document.getElementById('adminFilterBMI')) document.getElementById('adminFilterBMI').value = '';
+            if (document.getElementById('adminFilterJantina')) document.getElementById('adminFilterJantina').value = '';
+            if (document.getElementById('adminFilterTarikh')) document.getElementById('adminFilterTarikh').value = '';
+            renderAdminTable(records);
+        };
+
+        window.renderAdminStats = function() {
+            const totalElem = document.getElementById('statTotal');
+            if (!totalElem) return;
+
+            totalElem.innerText = records.length;
+
+            if (records.length === 0) {
+                document.getElementById('statAvgBMI').innerText = '0.0';
+                document.getElementById('statNormalCount').innerText = '0';
+                document.getElementById('statHighCount').innerText = '0';
+                return;
+            }
+
+            const totalBMI = records.reduce((acc, curr) => acc + (curr.bmi || 0), 0);
+            const avg = (totalBMI / records.length).toFixed(1);
+            document.getElementById('statAvgBMI').innerText = avg;
+
+            const normalCount = records.filter(r => r.kategoriBMI === 'Normal').length;
+            const highCount = records.filter(r => r.kategoriBMI === 'Berlebihan Berat Badan' || r.kategoriBMI === 'Obesiti').length;
+
+            document.getElementById('statNormalCount').innerText = normalCount;
+            document.getElementById('statHighCount').innerText = highCount;
+        };
+
+        window.promptDeleteRecord = function(id) {
+            recordToDeleteId = id;
+            const rec = records.find(r => r.id === id);
+            const textElem = document.getElementById('confirmDeleteText');
+            if (rec) {
+                textElem.innerText = `Adakah anda pasti mahu memadam rekod untuk ${rec.namaGuru}?`;
+            } else {
+                textElem.innerText = `Adakah anda pasti mahu memadam rekod ini?`;
+            }
+
+            document.getElementById('btnConfirmDeleteAction').onclick = function() {
+                executeDeleteRecord();
+            };
+
+            document.getElementById('confirmDeleteModal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            document.getElementById('confirmDeleteModal').classList.add('hidden');
+            recordToDeleteId = null;
+        };
+
+        window.exportToGoogleSheets = function() {
+            if (records.length === 0) {
+                showToast('Tiada rekod untuk dieksport', 'warning');
+                return;
+            }
+            document.getElementById('googleSheetsModal').classList.remove('hidden');
+        };
+
+        window.closeGoogleSheetsModal = function() {
+            document.getElementById('googleSheetsModal').classList.add('hidden');
+        };
+
+        window.copyToClipboardForGoogleSheets = function() {
+            if (records.length === 0) {
+                showToast('Tiada rekod untuk disalin', 'warning');
+                return;
+            }
+
+            let tsvText = "ID Rekod\tNama Guru\tID MyKad\tJantina\tTarikh Timbangan\tTinggi(cm)\tBerat(kg)\tBMI\tKategori BMI\tAktiviti\tCap Masa\n";
+
+            records.forEach(r => {
+                const aktivitiStr = r.aktiviti ? r.aktiviti.join('; ') : '';
+                tsvText += `${r.id}\t${r.namaGuru || ''}\t${r.idGuru || ''}\t${r.jantina || ''}\t${r.tarikhTimbangan || ''}\t${r.tinggi || ''}\t${r.berat || ''}\t${r.bmi || ''}\t${r.kategoriBMI || ''}\t${aktivitiStr}\t${r.timestamp || ''}\n`;
+            });
+
+            const tempInput = document.createElement("textarea");
+            tempInput.value = tsvText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast('Data berjaya disalin! Anda boleh terus paste (Ctrl+V) dalam Google Sheets', 'success');
+        };
+
+        window.exportToCSV = function() {
+            if (records.length === 0) {
+                showToast('Tiada rekod untuk dieksport', 'warning');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID Rekod,Nama Guru,ID MyKad,Jantina,Tarikh Timbangan,Tinggi(cm),Berat(kg),BMI,Kategori BMI,Aktiviti,Cap Masa\n";
+
+            records.forEach(r => {
+                const aktivitiStr = r.aktiviti ? r.aktiviti.join(';') : '';
+                const row = [
+                    `"${r.id}"`,
+                    `"${(r.namaGuru || '').replace(/"/g, '""')}"`,
+                    `"${r.idGuru}"`,
+                    `"${r.jantina}"`,
+                    `"${r.tarikhTimbangan}"`,
+                    r.tinggi,
+                    r.berat,
+                    r.bmi,
+                    `"${r.kategoriBMI}"`,
+                    `"${aktivitiStr.replace(/"/g, '""')}"`,
+                    `"${r.timestamp}"`
+                ].join(",");
+                csvContent += row + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekod_BMI_Guru_SKAL_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('Fail CSV berjaya dimuat turun!', 'success');
+        };
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            let bgColor = 'bg-slate-800 text-white';
+            let icon = 'fa-info-circle';
+
+            if (type === 'success') {
+                bgColor = 'bg-emerald-600 text-white';
+                icon = 'fa-circle-check';
+            } else if (type === 'error') {
+                bgColor = 'bg-rose-600 text-white';
+                icon = 'fa-circle-exclamation';
+            } else if (type === 'warning') {
+                bgColor = 'bg-amber-600 text-white';
+                icon = 'fa-triangle-exclamation';
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg ${bgColor} text-xs font-semibold transition-all duration-300 transform translate-x-5 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-x-5', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-5');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        };
+    </script>
+</body>
+</html>
